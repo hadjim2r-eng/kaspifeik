@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaspi.kz — прототип (демо)</title>
+<style>
+:root{--red:#e8392b;--blue:#1877f2;--gold:#c99a4a;--gold-d:#a67e37;--bg:#f2f2f4;--card:#fff;--text:#111;--muted:#8a8a92;--line:#e8e8ec;--green:#2ba84a;
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1c1c1f;--text:#f3f3f5;--muted:#9a9aa3;--line:#2b2b30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1c1c1f;--text:#f3f3f5;--muted:#9a9aa3;--line:#2b2b30;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#dcdce0;color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:20px;padding:18px}
+@media (prefers-color-scheme:dark){body{background:#000}}
+.phone{width:375px;max-width:100%;height:812px;max-height:92vh;background:var(--bg);border-radius:38px;overflow:hidden;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.status{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-weight:700;font-size:13px;background:transparent;position:relative;z-index:5}
+.status .icons{display:flex;gap:4px;align-items:center;font-size:12px}
+.screens{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;overflow-y:auto}
+.screen.active{transform:translateX(0)}
+.screen.base{transform:translateX(0)}
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.topbar h1{font-size:17px;margin:0;flex:1;text-align:center;font-weight:700;padding-right:28px}
+.iconbtn{width:28px;height:28px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--text);font-size:18px;cursor:pointer;flex:none}
+.iconbtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.content{padding:14px}
+.navbar{flex:none;display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 0 max(6px,env(safe-area-inset-bottom));position:relative;z-index:3}
+.navbtn{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);padding:6px 2px;cursor:pointer;font-family:inherit}
+.navbtn.on{color:var(--red)}
+.navbtn i{font-style:normal;display:inline-flex}
+.searchbar{background:var(--card);border-radius:12px;padding:10px 12px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.promos{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.promo{flex:none;width:190px;height:96px;border-radius:14px;padding:10px;color:#fff;font-weight:800;font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.p1{background:linear-gradient(135deg,#19c3b0,#0e8f82)}
+.p2{background:linear-gradient(135deg,#6b5bd6,#3f33a6)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-radius:16px;padding:12px 4px;margin-bottom:12px}
+.g-ic{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--text);background:none;border:0;cursor:pointer;padding:4px 2px}
+.g-ic .box{width:42px;height:42px;display:grid;place-items:center;color:var(--red)}
+.icons{display:flex;align-items:center;gap:5px;color:var(--text)}
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tile{background:var(--card);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px}
+.tile .sw{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.tile b{display:block;font-size:13.5px}
+.tile span{color:var(--muted);font-size:12px}
+h2{font-size:15px;margin:16px 2px 8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.row:first-child{border-radius:16px 16px 0 0}
+.row:last-child{border:0;border-radius:0 0 16px 16px}
+.list{border-radius:16px;overflow:hidden}
+.row .ic{width:38px;height:38px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{font-size:12px;color:var(--muted)}
+.chev{color:var(--muted);font-size:17px}
+.gold-hero{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#fff;padding:18px 16px 26px}
+.gold-hero .back{background:rgba(255,255,255,.2);width:30px;height:30px;border-radius:50%;border:0;color:#fff;font-size:17px;cursor:pointer;margin-bottom:14px}
+.gold-hero small{opacity:.9}
+.gold-hero .big{font-size:30px;font-weight:800;margin-top:8px}
+.tabs2{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin:-14px 12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:relative;z-index:1}
+.tabs2 button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font:inherit;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.tabs2 button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tabs-underline{display:flex;border-bottom:1px solid var(--line);background:var(--card);padding:0 14px}
+.tabs-underline button{flex:none;border:0;background:none;padding:13px 0;margin-right:22px;font:inherit;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;position:relative}
+.tabs-underline button.on{color:var(--text)}
+.tabs-underline button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text)}
+.ic-plain{background:none!important;color:var(--red)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;font:inherit;font-size:16px;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
+.field input:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.chip{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;margin:0 6px 6px 0;font-size:13px;cursor:pointer}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:4px}
+.primary{width:100%;border:0;background:var(--blue);color:#fff;border-radius:13px;padding:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:10px}
+.primary.red{background:var(--red)}
+.primary:disabled{opacity:.45}
+.outline{width:100%;border:1.5px solid var(--blue);background:none;color:var(--blue);border-radius:13px;padding:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+.pad-b{padding:14px;border-top:1px solid var(--line);background:var(--card)}
+/* lock screen */
+.lock{background:var(--bg);display:flex;flex-direction:column;align-items:center;padding-top:60px;height:100%}
+.lock .x,.lock .enter{position:absolute;top:50px;border:0;background:none;font-size:20px;color:var(--text);cursor:pointer}
+.lock .x{left:16px;color:#c17a2a}
+.lock .enter{right:16px;color:var(--red)}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:34px;color:var(--muted)}
+.lock h3{margin:14px 0 2px}
+.lock p{color:var(--muted);margin:0 0 14px;font-size:13px}
+.dots{display:flex;gap:10px;margin-bottom:30px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--text)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:260px}
+.key{aspect-ratio:1;border:0;background:none;font-size:26px;font-weight:600;color:var(--text);cursor:pointer;border-radius:50%}
+.key:active{background:var(--line)}
+.qrwrap{display:flex;flex-direction:column;align-items:center;padding:30px 16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;font-size:13px;white-space:nowrap}
+.toast.show{opacity:1}
+.doc-tabs{display:flex;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.doc-tabs .seg{display:flex;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;flex:1}
+.doc-tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font:inherit;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.doc-tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.empty-doc{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;padding:40px}
+.copybtn{border:1px solid var(--line);background:var(--bg);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted);cursor:pointer;flex:none}
+.notice{font-size:11.5px;color:var(--muted);text-align:center;margin:14px 6px 2px}
+@media (prefers-reduced-motion:reduce){.screen{transition:none}}
+.cartbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cartbar .searchbar{flex:1;margin-bottom:0}
+.cartwrap{position:relative;width:34px;height:34px;display:grid;place-items:center;flex:none;color:var(--text)}
+.cartwrap svg{width:22px;height:22px}
+.cartwrap .badge{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 3px}
+.promo{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.promo .pbadge{align-self:flex-start;background:rgba(255,255,255,.25);font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px}
+.promo b{font-size:14px;font-weight:800;display:block}
+.promo .pdate{font-size:10.5px;opacity:.85;display:block;margin-top:2px}
+.prodrow{display:flex;gap:10px;overflow-x:auto}
+.prod{flex:none;width:118px}
+.prod .img{height:118px;border-radius:12px;margin-bottom:6px;background:linear-gradient(135deg,#ececf0,#dcdce2)}
+.prod span{font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
+.govcat{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}
+.govcat .c{flex:none;width:138px;cursor:pointer}
+.govcat .img{height:84px;border-radius:12px;margin-bottom:6px}
+.govcat span{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text)}
+.alldocs{display:flex;justify-content:space-between;align-items:center;color:var(--blue);font-weight:600;font-size:14px;padding:4px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:14px;cursor:pointer}
+.icontabs{display:flex;gap:2px;margin-bottom:18px}
+.icontabs .it{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:none;border:0;cursor:pointer;padding:4px 2px}
+.icontabs .it .ibx{width:44px;height:44px;border-radius:13px;background:var(--card);display:grid;place-items:center;font-size:18px}
+.icontabs .it.on{color:var(--red);font-weight:700}
+.icontabs .it.on .ibx{background:#fde3e1}
+.newchip{background:var(--red);color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;margin-right:6px;white-space:nowrap}
+.freq-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.freq-row:last-of-type{border-bottom:0}
+.docpreview{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;padding:14px}
+.docpreview img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.docpreview .chg{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.docpreview .chg button{border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+.freq-row .fl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.freq-row .fl label{font-size:12px;color:var(--muted)}
+.freq-row .fl span{font-size:15px;color:var(--muted)}
+.freq-row .fl input{border:0;background:none;font:inherit;font-size:15px;color:var(--text);width:100%;padding:0}
+.freq-row .fl input::placeholder{color:var(--muted)}
+.freq-row .fl input:focus-visible{outline:none}
+.outline-centered{display:flex;align-items:center;gap:8px;border:1.5px solid var(--blue);color:var(--blue);background:none;border-radius:999px;padding:12px 24px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;margin:22px auto 4px}
+.gold-hero{position:relative;overflow:hidden}
+.gold-hero .back2{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;margin-bottom:16px;padding:4px;display:block}
+.gold-hero .emblem{position:absolute;right:-14px;top:-14px;width:120px;height:120px;opacity:.16}
+.gold-hero .lbl{font-size:12.5px;opacity:.9;margin-top:2px}
+.otp-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.otp-ic{font-size:40px;margin-bottom:10px}
+.otp-wrap h3{margin:0 0 6px}
+.otp-wrap p{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+.otp-boxes{display:flex;gap:10px;margin-bottom:10px}
+.otp-box{width:46px;height:54px;text-align:center;font-size:22px;font-weight:700;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
+.otp-box:focus-visible{outline:2px solid var(--red);border-color:var(--red)}
+.otp-wrap .primary,.otp-wrap .outline{max-width:260px;margin-top:10px}
+.smspanel{width:300px;max-width:100%;background:var(--card);border-radius:20px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25);align-self:flex-start}
+.smspanel h3{margin:0 0 4px;font-size:15px}
+.smspanel .sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+.sms-msg{background:var(--bg);border-radius:12px;padding:11px 13px;margin-bottom:9px;font-size:13px;line-height:1.4}
+.sms-msg b{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.sms-msg .code{font-size:21px;font-weight:800;letter-spacing:3px;color:var(--red)}
+.sms-empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 6px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screens" id="screens">
+
+    <!-- OTP -->
+    <section class="screen active" data-screen="otp">
+      <div class="otp-wrap">
+        <div class="otp-ic">🔐</div>
+        <h3>Подтверждение входа</h3>
+        <p>Код отправлен на номер <b>+7 7•• ••• 52 36</b></p>
+        <div class="otp-boxes" id="otpBoxes">
+          <input maxlength="1" inputmode="numeric" class="otp-box">
+          <input maxlength="1" inputmode="numeric" class="otp-box">
+          <input maxlength="1" inputmode="numeric" class="otp-box">
+          <input maxlength="1" inputmode="numeric" class="otp-box">
+        </div>
+        <div class="err" id="otpErr">&nbsp;</div>
+        <button class="primary" id="otpGo">Подтвердить</button>
+        <button class="outline" id="otpResend">Отправить код повторно</button>
+      </div>
+    </section>
+
+    <!-- LOCK -->
+    <section class="screen" data-screen="lock">
+      <div class="lock">
+        <button class="x" data-nav="lock:home">✕</button>
+        <button class="enter" id="doEnter">⏵</button>
+        <div class="avatar">👤</div>
+        <h3>Код быстрого доступа</h3>
+        <p id="who">Камиль И.</p>
+        <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+        <div class="pad" id="pad"></div>
+      </div>
+    </section>
+
+    <!-- HOME / marketplace -->
+    <section class="screen" data-screen="home">
+      <div class="content" style="padding-top:10px">
+        <div class="cartbar"><div class="searchbar">🔍 Поиск по Kaspi.kz</div><div class="cartwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="badge">9</span></div></div>
+        <div class="promos">
+          <div class="promo p1"><span class="pbadge">0·0·12</span><div><b>Мебель</b><span class="pdate">15.12 – 31.12</span></div></div>
+          <div class="promo p2"><span class="pbadge" style="background:rgba(255,215,0,.3)">5% Бонусов</span><div><b>ТВ, аудио, видео</b><span class="pdate">15.12 – 31.12</span></div></div>
+        </div>
+        <div class="grid4">
+          <button class="g-ic" data-nav="home:shop"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span>Магазин</button>
+          <button class="g-ic" data-nav="home:bank"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9"/><path d="M3 21h18"/></svg></span>Мой банк</button>
+          <button class="g-ic" data-nav="home:pay"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg></span>Платежи</button>
+          <button class="g-ic" data-nav="home:transfer"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>Переводы</button>
+          <button class="g-ic" data-nav="home:toast:Magnum — демо"><span class="box"><span style="display:inline-grid;place-items:center;width:22px;height:22px;background:#e0218a;color:#fff;border-radius:7px;font-weight:800;font-size:13px">m</span></span>Magnum</button>
+          <button class="g-ic" data-nav="home:toast:Travel — демо"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l19-9-7 19-3-7-7-3z"/></svg></span>Travel</button>
+          <button class="g-ic" data-nav="home:gov"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9"/><path d="M3 21h18"/></svg></span>Госуслуги</button>
+          <button class="g-ic" data-nav="home:toast:Объявления — демо"><span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg></span>Объявления</button>
+        </div>
+        <div class="tiles2">
+          <div class="tile"><div class="sw" style="background:#e8392b;font-size:10px">0·0·12</div><div><b>Рассрочка</b><span>0-0-12</span></div></div>
+          <div class="tile"><div class="sw" style="background:#2ba84a">₸</div><div><b>Кредит</b><span>до 2 млн ₸</span></div></div>
+          <div class="tile"><div class="sw" style="background:#e8392b;font-size:11px">RED</div><div><b>Kaspi Red+</b><span>Рассрочка до 500 000 ₸</span></div></div>
+          <div class="tile"><div class="sw" style="background:#e3b23c">🪙</div><div><b>Накопительный</b><span>Депозит <b style="color:var(--red)">20%</b></span></div></div>
+        </div>
+        <h2>Вы недавно смотрели</h2>
+        <div class="prodrow">
+          <div class="prod"><div class="img"></div><span>Пижама Розовый</span></div>
+          <div class="prod"><div class="img"></div><span>Пылесос WEX DUSPRO U20 + подарок белый</span></div>
+          <div class="prod"><div class="img"></div><span>iPhone 18 Pro 1 ТБ Glacier</span></div>
+        </div>
+      </div>
+      <nav class="navbar">
+        <button class="navbtn on" data-tab="home"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg></i>Главная</button>
+        <button class="navbtn" data-nav="home:qr"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="2.5" height="2.5"/><rect x="19" y="15" width="2.5" height="2.5"/><rect x="15" y="19" width="2.5" height="2.5"/><rect x="19" y="19" width="2.5" height="2.5"/></svg></i>Kaspi QR</button>
+        <button class="navbtn" data-nav="home:msg"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Сообщения</button>
+        <button class="navbtn" data-nav="home:services"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></i>Сервисы</button>
+      </nav>
+    </section>
+
+    <!-- MY BANK (card list) -->
+    <section class="screen" data-screen="bank">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Мой Банк</h1></div>
+      <div class="content">
+        <div class="list">
+          <div class="row" style="cursor:pointer" data-nav="bank:goldcard">
+            <div class="ic" style="background:var(--gold);color:#fff">🪙</div>
+            <div class="t"><b>Kaspi Gold</b><span>· 5236</span></div>
+            <b>722 130 ₸</b>
+          </div>
+        </div>
+        <div class="list" style="margin-top:10px">
+          <div class="row"><div class="ic">＋</div><div class="t"><b style="color:var(--blue)">Открыть депозит</b></div></div>
+        </div>
+        <div class="list" style="margin-top:10px">
+          <div class="row"><div class="ic" style="background:#2ba84a;color:#fff">Б</div><div class="t"><b>Kaspi Бонус</b></div><b>0,00 Б</b></div>
+        </div>
+      </div>
+      <nav class="navbar">
+        <button class="navbtn on" data-tab="home"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg></i>Главная</button>
+        <button class="navbtn"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="2.5" height="2.5"/><rect x="19" y="15" width="2.5" height="2.5"/><rect x="15" y="19" width="2.5" height="2.5"/><rect x="19" y="19" width="2.5" height="2.5"/></svg></i>Kaspi QR</button>
+        <button class="navbtn" data-nav="home:msg"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Сообщения <span style="color:var(--red)">32</span></button>
+        <button class="navbtn" data-nav="home:services"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></i>Сервисы</button>
+      </nav>
+    </section>
+
+    <!-- GOLD CARD DETAIL -->
+    <section class="screen" data-screen="goldcard">
+      <div class="gold-hero">
+        <svg class="emblem" viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="36" r="13"/><path d="M16 84c0-15 11-26 24-26s24 11 24 26"/><circle cx="66" cy="32" r="9"/><path d="M50 84c2-12 9-20 18-20s16 6 18 18"/></svg>
+        <button class="back2" data-back="bank">←</button>
+        <div style="font-weight:600">Kaspi Gold *5236</div>
+        <div class="lbl">Доступно</div>
+        <div class="big">722 130 ₸</div>
+      </div>
+      <div class="tabs-underline"><button class="on">Действия</button><button data-nav="goldcard:toast:Раздел «Инфо» — демо">Инфо</button><button data-nav="goldcard:toast:Раздел «Выписка» — демо">Выписка</button></div>
+      <div class="content" style="padding-top:0">
+        <div class="list">
+          <div class="row" data-nav="goldcard:qr"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="2.5" height="2.5"/><rect x="19" y="15" width="2.5" height="2.5"/><rect x="15" y="19" width="2.5" height="2.5"/><rect x="19" y="19" width="2.5" height="2.5"/></svg></div><div class="t"><b>Kaspi QR</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:transfer"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div><div class="t"><b>Перевести</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:toast:Пополнение — демо, экран не создан"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div class="t"><b>Пополнить Kaspi Gold</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:toast:Оплата в интернете — демо"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><div class="t"><b>Оплата в интернете</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:toast:Сервисы и подписки — демо"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></div><div class="t"><b>Платные сервисы и подписки</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:toast:Снятие — демо"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div><div class="t"><b>Заказать сумму на снятие</b><span>более 4 000 000 ₸</span></div><span class="chev">›</span></div>
+          <div class="row" data-nav="goldcard:toast:Перевыпуск — демо"><div class="ic ic-plain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div><div class="t"><b>Перевыпустить Kaspi Gold</b></div><span class="chev">›</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSFER -->
+    <section class="screen" data-screen="transfer">
+      <div class="topbar"><button class="iconbtn" data-back="goldcard">←</button><h1>Клиенту Kaspi</h1></div>
+      <div class="content">
+        <div class="list" style="margin-bottom:14px">
+          <div class="row"><div class="ic" style="background:var(--gold);color:#fff">🪙</div><div class="t"><b>Kaspi Gold</b></div><b id="trBalShow">722 130 ₸</b></div>
+        </div>
+        <div class="tabs2" style="margin:0 0 14px">
+          <button class="on">Телефон</button>
+          <button data-nav="transfer:toast:Перевод по карте — демо">Карта</button>
+          <button data-nav="transfer:toast:Kaspi QR перевод — демо">Kaspi QR</button>
+        </div>
+        <div class="field"><label for="trPhone">Телефон получателя</label><input id="trPhone" inputmode="tel" placeholder="+7 7__ ___ __ __"></div>
+        <div class="field"><label for="trAmt">Сумма</label><input id="trAmt" inputmode="numeric" placeholder="0 ₸"></div>
+        <div class="field"><label for="trMsg">Сообщение получателю</label><input id="trMsg" maxlength="50" placeholder="Рахмет!"></div>
+        <div><span class="chip" data-fill="Рахмет!">Рахмет!</span><span class="chip" data-fill="За обед">За обед</span><span class="chip" data-fill="Возвращаю :)">Возвращаю :)</span></div>
+        <div class="err" id="trErr"></div>
+      </div>
+      <div class="pad-b"><button class="primary" id="trGo">Перевести</button></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="screen" data-screen="services">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Сервисы</h1></div>
+      <div class="content">
+        <div class="list">
+          <div class="row" data-nav="services:gov"><div class="ic">🏛️</div><div class="t"><b>Госуслуги</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="services:toast:Объявления — демо"><div class="ic">📋</div><div class="t"><b>Объявления</b></div><span class="chev">›</span></div>
+          <div class="row" data-nav="services:toast:Travel — демо"><div class="ic">✈️</div><div class="t"><b>Travel</b></div><span class="chev">›</span></div>
+        </div>
+      </div>
+      <nav class="navbar">
+        <button class="navbtn" data-tab="home"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg></i>Главная</button>
+        <button class="navbtn" data-nav="home:qr"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="2.5" height="2.5"/><rect x="19" y="15" width="2.5" height="2.5"/><rect x="15" y="19" width="2.5" height="2.5"/><rect x="19" y="19" width="2.5" height="2.5"/></svg></i>Kaspi QR</button>
+        <button class="navbtn" data-nav="home:msg"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Сообщения <span style="color:var(--red)">1</span></button>
+        <button class="navbtn on"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></i>Сервисы</button>
+      </nav>
+    </section>
+
+    <!-- GOSUSLUGI -->
+    <section class="screen" data-screen="gov">
+      <div class="topbar"><button class="iconbtn" data-back="services">←</button><h1>Госуслуги</h1></div>
+      <div class="content">
+        <div class="tabs2" style="margin:0 0 14px"><button class="on">Все услуги</button><button data-nav="gov:toast:«Мои заявки» — демо">Мои заявки</button></div>
+        <div class="searchbar">🔍 Поиск по Госуслугам</div>
+        <div class="govcat">
+          <div class="c" data-nav="gov:id"><div class="img" style="background:linear-gradient(135deg,#bfe3df,#8fd0c7)"></div><span>Удостоверение личности</span></div>
+          <div class="c"><div class="img" style="background:linear-gradient(135deg,#1a7f7a,#0d5753)"></div><span>Паспорт гражданина РК</span></div>
+          <div class="c"><div class="img" style="background:linear-gradient(135deg,#1f2a6b,#141c49)"></div><span>Студенческий билет</span></div>
+        </div>
+        <div class="alldocs"><span>Все документы</span><span>›</span></div>
+        <div class="icontabs">
+          <button class="it on"><span class="ibx">📣</span>Популярные</button>
+          <button class="it"><span class="ibx">📄</span>Справки</button>
+          <button class="it"><span class="ibx">🚗</span>Авто</button>
+          <button class="it"><span class="ibx">🏠</span>Жилье</button>
+        </div>
+        <h2>Популярные и новые</h2>
+        <div class="list">
+          <div class="row" data-nav="gov:toast:Самозанятость — демо"><div class="ic" style="background:#fde3e1">👤</div><div class="t"><b>Стать самозанятым</b><span>Открыть счёт и начать принимать оплату</span></div><span class="newchip">NEW</span><span class="chev">›</span></div>
+          <div class="row" data-nav="gov:toast:Реквизиты ИП — демо"><div class="ic" style="background:#fde3e1">📝</div><div class="t"><b>Изменение реквизитов и режима ИП</b><span>Формат удостоверения: Новый</span></div><span class="newchip">NEW</span><span class="chev">›</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ID DOCUMENT -->
+    <section class="screen" data-screen="id">
+      <div class="topbar"><button class="iconbtn" data-back="gov">←</button><h1>Удостоверение личности</h1></div>
+      <div class="doc-tabs"><div class="seg">
+        <button class="on" id="idTabDoc">Документ</button>
+        <button id="idTabReq" data-nav="id:idreq">Реквизиты</button>
+      </div></div>
+      <div class="empty-doc" id="docEmpty" style="flex-direction:column;gap:14px">
+        <button class="outline" id="docUploadBtn" style="width:auto;padding:13px 26px;margin:0">⬇ Загрузить</button>
+      </div>
+      <div class="docpreview" id="docPreview" style="display:none"></div>
+      <input type="file" id="docFileInput" accept="image/*" style="display:none">
+      <div class="pad-b" style="display:flex;flex-direction:column;gap:10px">
+        <button class="primary" data-nav="id:toast:Предъявить документ — демо" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="2.5" height="2.5"/><rect x="19" y="15" width="2.5" height="2.5"/><rect x="15" y="19" width="2.5" height="2.5"/><rect x="19" y="19" width="2.5" height="2.5"/></svg>Предъявить документ</button>
+        <button class="outline" id="docSendBtn" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Отправить документ</button>
+      </div>
+    </section>
+
+    <!-- ID REQUISITES -->
+    <section class="screen" data-screen="idreq">
+      <div class="topbar"><button class="iconbtn" data-back="id">←</button><h1>Удостоверение личности</h1></div>
+      <div class="doc-tabs"><div class="seg">
+        <button data-nav="idreq:id">Документ</button>
+        <button class="on">Реквизиты</button>
+      </div></div>
+      <div class="content">
+        <div class="freq-row"><div class="fl"><label>ФИО</label><input id="fFio" placeholder="Введите ФИО"></div><button class="copybtn" data-copy="fFio">⧉</button></div>
+        <div class="freq-row"><div class="fl"><label>ИИН</label><input id="fIin" inputmode="numeric" maxlength="12" placeholder="Введите ИИН"></div><button class="copybtn" data-copy="fIin">⧉</button></div>
+        <div class="freq-row"><div class="fl"><label>Дата рождения</label><input id="fBirth" placeholder="ДД.ММ.ГГГГ"></div><button class="copybtn" data-copy="fBirth">⧉</button></div>
+        <div class="freq-row"><div class="fl"><label>Номер документа</label><input id="fDocNum" placeholder="Введите номер"></div><button class="copybtn" data-copy="fDocNum">⧉</button></div>
+        <div class="freq-row"><div class="fl"><label>Дата выдачи</label><input id="fIssue" placeholder="ДД.ММ.ГГГГ"></div><button class="copybtn" data-copy="fIssue">⧉</button></div>
+        <div class="freq-row"><div class="fl"><label>Срок действия</label><input id="fExpiry" placeholder="ДД.ММ.ГГГГ"></div><button class="copybtn" data-copy="fExpiry">⧉</button></div>
+        <div style="text-align:center"><button class="outline-centered" data-nav="idreq:toast:Реквизиты — демо, поля не настоящие"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Отправить реквизиты</button></div>
+      </div>
+    </section>
+
+    <!-- QR -->
+    <section class="screen" data-screen="qr">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Kaspi QR</h1></div>
+      <div class="qrwrap">
+        <svg viewBox="0 0 21 21" width="220" height="220" fill="currentColor" role="img" aria-label="Демонстрационный QR-код" id="qrsvg"></svg>
+        <p class="notice">Демо-изображение, не настоящий QR-код для оплаты.</p>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="screen" data-screen="msg">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Сообщения</h1></div>
+      <div class="content">
+        <div class="list">
+          <div class="row"><div class="ic">🏦</div><div class="t"><b>Kaspi Bank</b><span>Ваш перевод выполнен</span></div></div>
+          <div class="row"><div class="ic">🛍️</div><div class="t"><b>Kaspi.kz</b><span>Заказ передан в доставку</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP / PAY stubs -->
+    <section class="screen" data-screen="shop">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Магазин</h1></div>
+      <div class="content"><div class="notice" style="margin-top:40px">Раздел «Магазин» — демо-заглушка.</div></div>
+    </section>
+    <section class="screen" data-screen="pay">
+      <div class="topbar"><button class="iconbtn" data-back="home">←</button><h1>Платежи</h1></div>
+      <div class="content"><div class="notice" style="margin-top:40px">Раздел «Платежи» — демо-заглушка.</div></div>
+    </section>
+
+  </div>
+</div>
+<div class="smspanel" id="smsPanel">
+  <h3>📩 Входящие SMS (демо)</h3>
+  <p class="sub">Здесь будут появляться коды подтверждения вместо настоящего телефона.</p>
+  <div id="smsList"><div class="sms-empty">Сообщений пока нет.</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(s,el){return (el||document).querySelector(s)};
+  var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
+  var screens=$$('.screen');
+  var stack=['otp'];
+
+  function show(name){
+    screens.forEach(function(s){s.classList.toggle('active',s.dataset.screen===name)});
+  }
+  function go(name){stack.push(name);show(name)}
+  function back(fallback){stack.pop();show(stack[stack.length-1]||fallback||'home')}
+
+  document.addEventListener('click',function(e){
+    var nb=e.target.closest('[data-nav]');
+    if(nb){
+      var v=nb.dataset.nav.split(':');
+      if(v[1]==='toast'){toast(nb.dataset.nav.split(':').slice(2).join(':'));return}
+      go(v[1]);return;
+    }
+    var bb=e.target.closest('[data-back]');
+    if(bb){back(bb.dataset.back);return}
+    var tb=e.target.closest('[data-tab]');
+    if(tb){stack=['lock',tb.dataset.tab];show(tb.dataset.tab);return}
+    var chip=e.target.closest('[data-fill]');
+    if(chip){$('#trMsg').value=chip.dataset.fill;return}
+  });
+
+  function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2000)}
+
+  document.addEventListener('click',function(e){
+    var cb=e.target.closest('[data-copy]');
+    if(cb){
+      var el=$('#'+cb.dataset.copy),val=el?el.value.trim():'';
+      if(!val){toast('Поле пусто');return}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(val).then(function(){toast('Скопировано')}).catch(function(){toast('Не удалось скопировать')})}
+      else{toast('Скопировано')}
+    }
+  });
+
+  // lock screen
+  var code='',target='1234';
+  function renderDots(){$$('#dots i').forEach(function(d,i){d.classList.toggle('on',i<code.length)})}
+  var pad=$('#pad');
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(function(k){
+    var b=document.createElement('button');b.className='key';b.textContent=k;
+    if(k==='')b.style.visibility='hidden';
+    if(k)b.addEventListener('click',function(){
+      if(k==='⌫'){code=code.slice(0,-1)}
+      else if(code.length<4){code+=k}
+      renderDots();
+      if(code.length===4){
+        setTimeout(function(){
+          if(code===target){stack=['home'];show('home')}else{toast('Неверный код')}
+          code='';renderDots();
+        },150);
+      }
+    });
+    pad.appendChild(b);
+  });
+  $('#doEnter').addEventListener('click',function(){stack=['home'];show('home')});
+
+  // transfer
+  var balance=722130;
+  function num(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
+  $('#trGo').addEventListener('click',function(){
+    var p=$('#trPhone').value.replace(/\D/g,''),a=num($('#trAmt').value),err=$('#trErr');
+    if(p.length<10){err.textContent='Введите номер телефона получателя.';return}
+    if(a<1){err.textContent='Введите сумму больше 0.';return}
+    if(a>balance){err.textContent='Недостаточно средств. Доступно '+balance.toLocaleString('ru-RU')+' ₸.';return}
+    balance-=a;
+    $('#trBalShow').textContent=balance.toLocaleString('ru-RU')+' ₸';
+    err.textContent='';
+    toast('Переведено '+a.toLocaleString('ru-RU')+' ₸');
+    $('#trPhone').value='';$('#trAmt').value='';$('#trMsg').value='';
+    setTimeout(function(){back('goldcard')},700);
+  });
+
+  // qr art
+  var cells='',on;
+  for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+    var f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    on=f?((x%6===0||y%6===0||x===14||x===20||y===14||y===20)||((x%6>1&&x%6<5)&&(y%6>1&&y%6<5))):((x*7+y*13+x*y)%3===0);
+    if(on)cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';
+  }
+  $('#qrsvg').innerHTML=cells;
+  $('#qrsvg').setAttribute('viewBox','0 0 21 21');
+
+// photo upload for Удостоверение личности (Документ)
+  (function(){
+    var fileInput=$('#docFileInput'),emptyEl=$('#docEmpty'),prevEl=$('#docPreview'),btn=$('#docUploadBtn');
+    if(!fileInput)return;
+    btn.addEventListener('click',function(){fileInput.click()});
+    fileInput.addEventListener('change',function(){
+      var f=fileInput.files&&fileInput.files[0];
+      if(!f)return;
+      if(f.type.indexOf('image/')!==0){toast('Выберите файл изображения');return}
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        prevEl.innerHTML='<img src="'+ev.target.result+'" alt="Загруженный документ">';
+        emptyEl.style.display='none';prevEl.style.display='flex';
+        toast('Документ загружен');
+      };
+      reader.readAsDataURL(f);
+    });
+    var sendBtn=$('#docSendBtn');
+    sendBtn&&sendBtn.addEventListener('click',function(){
+      var hasPhoto=prevEl.style.display==='flex';
+      prevEl.style.display='none';emptyEl.style.display='flex';prevEl.innerHTML='';fileInput.value='';
+      toast(hasPhoto?'Документ отправлен — демо':'Отправить документ — демо');
+    });
+  })();
+
+  function genCode(){return String(Math.floor(1000+Math.random()*9000))}
+  var currentOtp=null;
+  function sendOtp(){
+    currentOtp=genCode();
+    var list=$('#smsList'),time=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    list.insertAdjacentHTML('afterbegin','<div class="sms-msg"><b>Kaspi · '+time+'</b>Ваш код для входа: <span class="code">'+currentOtp+'</span>. Никому не сообщайте код.</div>');
+    var empty=list.querySelector('.sms-empty');if(empty)empty.remove();
+  }
+  var otpBoxesArr=$$('.otp-box');
+  function clearOtpBoxes(){otpBoxesArr.forEach(function(b){b.value=''})}
+  otpBoxesArr.forEach(function(b,i){
+    b.addEventListener('input',function(){
+      b.value=b.value.replace(/\D/g,'').slice(0,1);
+      if(b.value&&otpBoxesArr[i+1])otpBoxesArr[i+1].focus();
+    });
+    b.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!b.value&&otpBoxesArr[i-1])otpBoxesArr[i-1].focus();
+    });
+  });
+  $('#otpGo').addEventListener('click',function(){
+    var val=otpBoxesArr.map(function(b){return b.value}).join(''),err=$('#otpErr');
+    if(val.length<4){err.textContent='Введите код полностью.';return}
+    if(val!==currentOtp){err.textContent='Неверный код. Проверьте панель SMS справа.';clearOtpBoxes();otpBoxesArr[0].focus();return}
+    err.innerHTML='&nbsp;';
+    stack=['home'];show('home');
+  });
+  var resendBtn=$('#otpResend'),resendOrig=resendBtn.textContent;
+  function startCooldown(sec){
+    resendBtn.disabled=true;var t=sec;resendBtn.textContent='Повторно через '+t+' с';
+    var iv=setInterval(function(){t--;if(t<=0){clearInterval(iv);resendBtn.disabled=false;resendBtn.textContent=resendOrig}else{resendBtn.textContent='Повторно через '+t+' с'}},1000);
+  }
+  resendBtn.addEventListener('click',function(){sendOtp();clearOtpBoxes();otpBoxesArr[0].focus();startCooldown(20);toast('Новый код отправлен')});
+
+  sendOtp();
+  show('otp');
+})();
+</script>
+</body>
+</html>
