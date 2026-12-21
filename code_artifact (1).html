@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цветы, которые не завянут</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифты: Playfair Display для имени с засечками, JetBrains Mono для ASCII-арта, Inter для UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #141517;
+      --surface: #1c1d21;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3ece4;
+      --text-muted: #9aa0a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Тонкий фоновый свет для глубины */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(600px circle at 50% 38%, rgba(229, 140, 168, 0.05), transparent 65%),
+        radial-gradient(500px circle at 60% 42%, rgba(224, 90, 71, 0.04), transparent 60%),
+        radial-gradient(500px circle at 40% 45%, rgba(242, 201, 76, 0.03), transparent 60%);
+      z-index: 0;
+    }
+
+    /* ASCII контейнер */
+    .ascii-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    #ascii-art {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      /* Адаптивный размер шрифта под любой экран для более плотной сетки */
+      font-size: clamp(4.6px, 1.24vw, 9.8px);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      white-space: pre;
+      user-select: none;
+      text-align: left;
+      filter: drop-shadow(0 0 18px rgba(242, 141, 178, 0.06));
+    }
+
+    .ascii-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .ascii-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Расширенная цветовая палитра символов с мягким свечением */
+    .c-roseDeep   { color: #c94a7a; text-shadow: 0 0 6px rgba(201, 74, 122, 0.28); }
+    .c-pink       { color: #f28db2; text-shadow: 0 0 7px rgba(242, 141, 178, 0.30); }
+    .c-pinkLight  { color: #ffc2d8; text-shadow: 0 0 8px rgba(255, 194, 216, 0.35); }
+    .c-redDeep    { color: #b83232; text-shadow: 0 0 6px rgba(184, 50, 50, 0.28); }
+    .c-red        { color: #eb5757; text-shadow: 0 0 7px rgba(235, 87, 87, 0.30); }
+    .c-coral      { color: #ff8c7a; text-shadow: 0 0 7px rgba(255, 140, 122, 0.32); }
+    .c-gold       { color: #e6a83a; text-shadow: 0 0 6px rgba(230, 168, 58, 0.28); }
+    .c-yellow     { color: #ffd966; text-shadow: 0 0 8px rgba(255, 217, 102, 0.35); }
+    .c-cream      { color: #fff0b8; text-shadow: 0 0 8px rgba(255, 240, 184, 0.35); }
+    .c-greenDark  { color: #2f6b3a; }
+    .c-green      { color: #4fa857; text-shadow: 0 0 5px rgba(79, 168, 87, 0.20); }
+    .c-greenMid   { color: #79cc6e; text-shadow: 0 0 6px rgba(121, 204, 110, 0.22); }
+    .c-greenLight { color: #b0e899; text-shadow: 0 0 6px rgba(176, 232, 153, 0.25); }
+    .c-wrapDark   { color: #9c6a74; }
+    .c-wrap       { color: #cf919d; text-shadow: 0 0 5px rgba(207, 145, 157, 0.22); }
+    .c-wrapLight  { color: #f2ccd3; text-shadow: 0 0 7px rgba(242, 204, 211, 0.28); }
+    .c-spark      { color: #fff4e0; opacity: 0.72; text-shadow: 0 0 8px rgba(255, 244, 224, 0.6); }
+
+    /* Шрифт с засечками для имени */
+    .serif-name {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Плавное появление подписи */
+    .caption-block {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .caption-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Модальное окно / панель редактирования */
+    .edit-panel {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(28, 29, 33, 0.92);
+      border: 1px solid var(--border);
+    }
+
+    /* Мигающий курсор в конце печати */
+    .typing-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 11px;
+      background: rgba(243, 236, 228, 0.6);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    /* Тост уведомление */
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Тонкий скролл */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141517;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c2e33;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen px-4 py-8 sm:py-12">
+
+  <!-- Фоновое свечение -->
+  <div class="ambient-glow"></div>
+
+  <!-- Основная карточка открытки -->
+  <main class="relative z-10 w-full max-w-3xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+
+    <!-- Контейнер для ASCII-арта букета -->
+    <div class="ascii-wrapper min-h-[260px] sm:min-h-[380px] md:min-h-[440px]">
+      <pre id="ascii-art" aria-label="Цветной ASCII букет цветов"></pre>
+    </div>
+
+    <!-- Подпись под букетом -->
+    <section id="caption" class="caption-block text-center flex flex-col items-center gap-2.5 sm:gap-3 px-4">
+      <p id="kicker-text" class="text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-zinc-400/90 font-medium">
+        ЦВЕТЫ, КОТОРЫЕ НЕ ЗАВЯНУТ
+      </p>
+      <h1 id="recipient-name" class="serif-name text-4xl sm:text-5xl md:text-6xl font-medium text-[#f3ece4] leading-tight">
+        Варя
+      </h1>
+      <p id="message-text" class="text-sm sm:text-base text-zinc-400 font-light tracking-wide">
+        Самой миленькой
+      </p>
+    </section>
+
+    <!-- Панель действий под открыткой -->
+    <footer class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+      <button
+        id="btn-replay"
+        class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs sm:text-[13px] text-zinc-300 hover:text-white transition-all active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Повторить анимацию
+      </button>
+
+      <button
+        id="btn-download"
+        class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs sm:text-[13px] text-zinc-300 hover:text-white transition-all active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Скачать PNG
+      </button>
+
+      <button
+        id="btn-copy"
+        class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs sm:text-[13px] text-zinc-300 hover:text-white transition-all active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Скопировать ссылку
+      </button>
+    </footer>
+  </main>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-zinc-800/95 border border-white/10 text-xs text-zinc-100 shadow-xl backdrop-blur-md">
+    Готово
+  </div>
+
+  <script>
+    /**
+     * Генератор высокоплотного цветного ASCII-букета.
+     * Использует многослойные розы, пионы, коралловые бутоны, золотистые акценты,
+     * изогнутые стебли, густую листву и симметричный бант с обёрткой.
+     */
+    const COLS = 76;
+    const ROWS = 48;
+
+    const paletteMap = {
+      roseDeep:   { cls: 'c-roseDeep',   hex: '#c94a7a' },
+      pink:       { cls: 'c-pink',       hex: '#f28db2' },
+      pinkLight:  { cls: 'c-pinkLight',  hex: '#ffc2d8' },
+      redDeep:    { cls: 'c-redDeep',    hex: '#b83232' },
+      red:        { cls: 'c-red',        hex: '#eb5757' },
+      coral:      { cls: 'c-coral',      hex: '#ff8c7a' },
+      gold:       { cls: 'c-gold',       hex: '#e6a83a' },
+      yellow:     { cls: 'c-yellow',     hex: '#ffd966' },
+      cream:      { cls: 'c-cream',      hex: '#fff0b8' },
+      greenDark:  { cls: 'c-greenDark',  hex: '#2f6b3a' },
+      green:      { cls: 'c-green',      hex: '#4fa857' },
+      greenMid:   { cls: 'c-greenMid',   hex: '#79cc6e' },
+      greenLight: { cls: 'c-greenLight', hex: '#b0e899' },
+      wrapDark:   { cls: 'c-wrapDark',   hex: '#9c6a74' },
+      wrap:       { cls: 'c-wrap',       hex: '#cf919d' },
+      wrapLight:  { cls: 'c-wrapLight',  hex: '#f2ccd3' },
+      spark:      { cls: 'c-spark',      hex: '#fff4e0' },
+    };
+
+    // Псевдослучайный детерминированный генератор (стабильная композиция)
+    let seed = 88421;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    function generateBouquetGrid() {
+      const grid = Array.from({ length: ROWS }, () =>
+        Array.from({ length: COLS }, () => ({ ch: ' ', colorKey: null }))
+      );
+
+      const setCell = (r, c, ch, colorKey) => {
+        const rr = Math.round(r);
+        const cc = Math.round(c);
+        if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
+          grid[rr][cc] = { ch, colorKey };
+        }
+      };
+
+      // Многослойный бутон (роза / пион / коралловый цветок)
+      const drawLushFlower = (cx, cy, rx, ry, shades, centerShades, petals = 7, centerRatio = 0.28) => {
+        const [deepC, midC, lightC] = shades;
+        for (let r = Math.floor(cy - ry - 1.5); r <= Math.ceil(cy + ry + 1.5); r++) {
+          for (let c = Math.floor(cx - rx - 1.5); c <= Math.ceil(cx + rx + 1.5); c++) {
+            const dx = (c - cx) / rx;
+            const dy = (r - cy) / ry;
+            const angle = Math.atan2(dy, dx);
+            const distRaw = Math.sqrt(dx * dx + dy * dy);
+            // Многослойные волнистые лепестки
+            const wobble =
+              0.10 * Math.sin(angle * petals + cx * 0.3) +
+              0.05 * Math.cos(angle * (petals * 2 - 1));
+            const dist = distRaw - wobble;
+
+            if (dist <= 1.0) {
+              if (centerShades && dist < centerRatio) {
+                const cRatio = dist / centerRatio;
+                const key = cRatio < 0.45 ? centerShades[0] : centerShades[1];
+                const ch = cRatio < 0.35 ? '@' : (cRatio < 0.7 ? '#' : '*');
+                setCell(r, c, ch, key);
+              } else {
+                // Спиральная фактура лепестков + подсветка сверху
+                const swirl = Math.sin(distRaw * 11 + angle * petals);
+                const topLight = -dy * 0.55 - dx * 0.15;
+                let key = midC;
+                if (topLight > 0.28 || swirl > 0.55) key = lightC;
+                else if (dy > 0.22 || swirl < -0.58 || dist > 0.84) key = deepC;
+
+                let ch;
+                if (dist > 0.90) ch = rand() > 0.4 ? '.' : '+';
+                else if (dist > 0.72) ch = rand() > 0.5 ? 'o' : (rand() > 0.5 ? '*' : 'x');
+                else if (dist > 0.42) ch = swirl > 0.2 ? '@' : (rand() > 0.45 ? '%' : '#');
+                else ch = rand() > 0.4 ? '@' : '%';
+
+                setCell(r, c, ch, key);
+              }
+            }
+          }
+        }
+      };
+
+      // Маленькая веточка-акцент / бутон
+      const drawBud = (cx, cy, rSize, colorKey, highlightKey) => {
+        for (let dr = -rSize; dr <= rSize; dr++) {
+          for (let dc = -rSize * 1.4; dc <= rSize * 1.4; dc++) {
+            const d = Math.sqrt((dc / (rSize * 1.4)) ** 2 + (dr / rSize) ** 2);
+            if (d <= 1) {
+              const key = dr < 0 && rand() > 0.4 ? highlightKey : colorKey;
+              const ch = d < 0.45 ? '@' : (d < 0.78 ? 'o' : '.');
+              setCell(cy + dr, cx + dc, ch, key);
+            }
+          }
+        }
+      };
+
+      // Плавный изогнутый стебель (квадратичная кривая Безье)
+      const drawCurvedStem = (x0, y0, cx, cy, x1, y1, colorKey = 'green', thick = false) => {
+        const steps = 60;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const inv = 1 - t;
+          const x = inv * inv * x0 + 2 * inv * t * cx + t * t * x1;
+          const y = inv * inv * y0 + 2 * inv * t * cy + t * t * y1;
+
+          // Производная для точного выбора символа наклона
+          const dx = 2 * inv * (cx - x0) + 2 * t * (x1 - cx);
+          const dy = 2 * inv * (cy - y0) + 2 * t * (y1 - cy);
+          const slope = dx / (dy || 0.001);
+
+          let ch = '|';
+          if (slope > 0.35) ch = '\\';
+          else if (slope < -0.35) ch = '/';
+
+          setCell(y, x, ch, colorKey);
+          if (thick && rand() > 0.25) {
+            setCell(y, x + (dx >= 0 ? -1 : 1), ch, 'greenDark');
+          }
+        }
+      };
+
+      // Детализированный лист с центральной прожилкой
+      const drawLeaf = (cx, cy, angle, length, width, baseColor = 'green', tipColor = 'greenLight') => {
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        for (let i = -length; i <= length; i += 0.45) {
+          for (let j = -width; j <= width; j += 0.45) {
+            const nl = i / length;
+            const nw = j / width;
+            // Заострённая форма листа
+            const edge = 1.0 - Math.abs(nl) * 0.55;
+            if (nl * nl + (nw * nw) / Math.max(edge, 0.15) <= 0.92) {
+              const rx = i * cosA - j * sinA;
+              const ry = (i * sinA + j * cosA) * 0.58;
+              const isVein = Math.abs(j) < 0.38;
+              let key = baseColor;
+              if (isVein) key = 'greenLight';
+              else if (nl > 0.35) key = tipColor;
+              else if (nl < -0.35) key = 'greenDark';
+
+              const ch = isVein
+                ? (cosA > 0.4 ? '/' : (cosA < -0.4 ? '\\' : '|'))
+                : (rand() > 0.45 ? 'x' : (rand() > 0.4 ? '%' : '+'));
+              setCell(cy + ry, cx + rx, ch, key);
+            }
+          }
+        }
+      };
+
+      const knotX = 38;
+      const knotY = 36;
+
+      // 1. Задний веер тёмных стеблей
+      drawCurvedStem(21, 13, 28, 25, knotX - 3, 45, 'greenDark', true);
+      drawCurvedStem(36, 9,  35, 22, knotX - 1, 46, 'greenDark', true);
+      drawCurvedStem(54, 13, 47, 26, knotX + 3, 45, 'greenDark', true);
+      drawCurvedStem(15, 20, 26, 30, knotX - 5, 44, 'green', true);
+      drawCurvedStem(60, 20, 50, 30, knotX + 5, 44, 'green', true);
+
+      // 2. Передние изогнутые стебли
+      drawCurvedStem(27, 17, 32, 28, knotX - 2, 46, 'greenMid', false);
+      drawCurvedStem(48, 17, 44, 28, knotX + 2, 46, 'greenMid', false);
+      drawCurvedStem(38, 16, 38, 28, knotX,     46, 'green', true);
+      drawCurvedStem(20, 25, 29, 32, knotX - 4, 45, 'greenMid', false);
+      drawCurvedStem(55, 25, 47, 32, knotX + 4, 45, 'greenMid', false);
+
+      // 3. Густая фоновая листва (образует форму букета)
+      drawLeaf(17, 27, -0.72, 7.6, 2.8, 'greenDark', 'greenMid');
+      drawLeaf(22, 31, -0.45, 6.8, 2.5, 'green', 'greenLight');
+      drawLeaf(58, 27,  0.72, 7.6, 2.8, 'greenDark', 'greenMid');
+      drawLeaf(53, 31,  0.45, 6.8, 2.5, 'green', 'greenLight');
+      drawLeaf(27, 28, -0.35, 6.0, 2.3, 'green', 'greenMid');
+      drawLeaf(48, 28,  0.35, 6.0, 2.3, 'green', 'greenMid');
+      drawLeaf(37, 26,  0.08, 6.5, 2.4, 'greenDark', 'green');
+      drawLeaf(14, 15, -0.85, 5.5, 2.0, 'green', 'greenLight');
+      drawLeaf(61, 16,  0.85, 5.5, 2.0, 'green', 'greenLight');
+
+      // 4. Многослойные цветы (от дальнего плана к переднему)
+      // Верхний левый пион
+      drawLushFlower(24, 10, 8.2, 5.0, ['roseDeep', 'pink', 'pinkLight'], ['gold', 'yellow'], 8, 0.25);
+
+      // Верхний правый кораллово-красный цветок
+      drawLushFlower(51, 11, 8.4, 5.1, ['redDeep', 'red', 'coral'], ['gold', 'cream'], 7, 0.26);
+
+      // Самый верхний центральный золотисто-розовый пион
+      drawLushFlower(38, 7, 7.8, 4.7, ['roseDeep', 'pink', 'pinkLight'], ['yellow', 'cream'], 9, 0.28);
+
+      // Левый средний жёлто-коралловый цветок
+      drawLushFlower(15, 19, 7.4, 4.6, ['gold', 'yellow', 'cream'], ['red', 'coral'], 7, 0.24);
+
+      // Правый средний насыщенный алый бутон
+      drawLushFlower(60, 19, 7.6, 4.6, ['redDeep', 'red', 'coral'], ['gold', 'yellow'], 8, 0.24);
+
+      // Центральный главный пышный розовый пион
+      drawLushFlower(37, 17, 10.2, 6.2, ['roseDeep', 'pink', 'pinkLight'], ['gold', 'yellow'], 9, 0.24);
+
+      // Нижний левый кораллово-розовый бутон
+      drawLushFlower(25, 22, 6.8, 4.2, ['redDeep', 'coral', 'pinkLight'], ['yellow', 'cream'], 7, 0.26);
+
+      // Нижний правый жёлто-розовый бутон
+      drawLushFlower(49, 22, 7.0, 4.3, ['gold', 'yellow', 'cream'], ['roseDeep', 'pink'], 8, 0.25);
+
+      // 5. Маленькие золотистые и розовые бутончики-акценты
+      drawBud(31, 12, 1.4, 'yellow', 'cream');
+      drawBud(45, 12, 1.4, 'yellow', 'cream');
+      drawBud(19, 13, 1.3, 'coral', 'pinkLight');
+      drawBud(56, 15, 1.3, 'pink', 'pinkLight');
+      drawBud(32, 23, 1.2, 'yellow', 'cream');
+      drawBud(43, 23, 1.2, 'coral', 'pinkLight');
+
+      // 6. Передние листочки, обрамляющие нижний ряд бутонов
+      drawLeaf(24, 29, -0.55, 5.2, 1.9, 'greenMid', 'greenLight');
+      drawLeaf(51, 29,  0.55, 5.2, 1.9, 'greenMid', 'greenLight');
+      drawLeaf(32, 31, -0.25, 4.2, 1.6, 'green', 'greenLight');
+      drawLeaf(44, 31,  0.25, 4.2, 1.6, 'green', 'greenLight');
+
+      // 7. Аккуратная обёртка из пыльной розы и симметричный бант
+      // Обёртка (конус вокруг стеблей)
+      for (let r = knotY - 4; r <= knotY + 8; r++) {
+        const progress = (r - (knotY - 4)) / 12;
+        const halfW = r < knotY ? 10 - (r - (knotY - 4)) * 1.15 : 5.6 + (r - knotY) * 0.45;
+        for (let c = Math.round(knotX - halfW); c <= Math.round(knotX + halfW); c++) {
+          const normX = (c - knotX) / Math.max(halfW, 1);
+          const isFold = Math.abs(normX) > 0.72 || Math.abs(normX + 0.15) < 0.09;
+          const isLight = normX > -0.45 && normX < 0.25 && progress < 0.75;
+          let key = 'wrap';
+          if (isLight) key = 'wrapLight';
+          else if (isFold || progress > 0.85) key = 'wrapDark';
+          const ch = isLight ? (rand() > 0.45 ? '#' : '=') : (isFold ? '/' : (rand() > 0.5 ? '-' : '+'));
+          if (r >= knotY - 1 || Math.abs(c - knotX) > 2) {
+            setCell(r, c, ch, key);
+          }
+        }
+      }
+
+      // Поясок ленты на талии букета
+      for (let r = knotY - 1; r <= knotY + 1; r++) {
+        for (let c = knotX - 6; c <= knotX + 6; c++) {
+          const key = r === knotY ? 'wrapLight' : 'wrap';
+          setCell(r, c, r === knotY ? '=' : '-', key);
+        }
+      }
+
+      // Узел банта в центре
+      for (let r = knotY - 1; r <= knotY + 1; r++) {
+        for (let c = knotX - 1; c <= knotX + 1; c++) {
+          setCell(r, c, '@', r === knotY && c === knotX ? 'pinkLight' : 'wrapLight');
+        }
+      }
+
+      // Симметричные петли банта слева и справа
+      [-1, 1].forEach((dir) => {
+        for (let i = 1; i <= 7; i++) {
+          const spread = i * 0.88;
+          const h = Math.sin((i / 7) * Math.PI) * 2.1;
+          for (let dy = -h; dy <= h; dy += 0.65) {
+            const c = knotX + dir * (1.8 + spread);
+            const r = knotY + dy * 0.75;
+            const key = Math.abs(dy) < 0.8 ? 'wrapLight' : 'wrap';
+            setCell(r, c, Math.abs(dy) < 0.6 ? '=' : 'o', key);
+          }
+        }
+        // Свободные ленты-хвостики вниз
+        for (let t = 1; t <= 8; t++) {
+          const c = knotX + dir * (1.5 + t * 0.65);
+          const r = knotY + 1.2 + t * 0.72;
+          setCell(r, c, dir === 1 ? '\\' : '/', 'wrapLight');
+          setCell(r, c + dir, dir === 1 ? '\\' : '/', 'wrap');
+        }
+      });
+
+      // 8. Мягкие искры вокруг букета
+      const sparks = [
+        [2, 22], [1, 48], [5, 11], [6, 65], [12, 4], [14, 71],
+        [24, 5], [26, 70], [31, 11], [30, 64], [3, 35], [40, 18], [41, 57]
+      ];
+      sparks.forEach(([r, c]) => {
+        if (grid[r] && grid[r][c] && grid[r][c].ch === ' ') {
+          setCell(r, c, rand() > 0.45 ? '+' : (rand() > 0.5 ? '*' : '.'), 'spark');
+        }
+      });
+
+      return grid;
+    }
+
+    const bouquetGrid = generateBouquetGrid();
+    const artEl = document.getElementById('ascii-art');
+    const captionEl = document.getElementById('caption');
+    const recipientEl = document.getElementById('recipient-name');
+    const kickerEl = document.getElementById('kicker-text');
+    const messageEl = document.getElementById('message-text');
+
+    let animationTimer = null;
+
+    // Рендер букета в DOM построчно
+    function renderAsciiDOM() {
+      artEl.innerHTML = '';
+      bouquetGrid.forEach((row) => {
+        const lineSpan = document.createElement('span');
+        lineSpan.className = 'ascii-line';
+
+        let html = '';
+        let currentColor = null;
+        let buffer = '';
+
+        const flush = () => {
+          if (!buffer) return;
+          if (currentColor) {
+            html += `<span class="${paletteMap[currentColor].cls}">${buffer}</span>`;
+          } else {
+            html += buffer;
+          }
+          buffer = '';
+        };
+
+        for (let c = 0; c < row.length; c++) {
+          const cell = row[c];
+          if (cell.colorKey !== currentColor) {
+            flush();
+            currentColor = cell.colorKey;
+          }
+          buffer += cell.ch;
+        }
+        flush();
+
+        lineSpan.innerHTML = html || ' ';
+        artEl.appendChild(lineSpan);
+      });
+    }
+
+    function playRevealAnimation() {
+      if (animationTimer) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
+      }
+
+      captionEl.classList.remove('visible');
+      const lines = Array.from(artEl.querySelectorAll('.ascii-line'));
+      lines.forEach((l) => l.classList.remove('visible'));
+
+      // Убираем старый курсор
+      const oldCursor = artEl.querySelector('.typing-cursor');
+      if (oldCursor) oldCursor.remove();
+
+      let idx = 0;
+      const step = () => {
+        if (idx < lines.length) {
+          lines[idx].classList.add('visible');
+          idx++;
+          // Чуть быстрее на пустых краях, чуть медленнее на плотных цветах
+          const delay = idx < 5 || idx > 34 ? 26 : 36;
+          animationTimer = setTimeout(step, delay);
+        } else {
+          captionEl.classList.add('visible');
+        }
+      };
+
+      animationTimer = setTimeout(step, 120);
+    }
+
+    // Загрузка параметров из URL (?name=...&msg=...&top=...)
+    function loadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get('name');
+      const msg = params.get('msg');
+      const top = params.get('top');
+
+      if (name) recipientEl.textContent = name;
+      if (msg) messageEl.textContent = msg;
+      if (top) kickerEl.textContent = top;
+    }
+
+    // Обновление URL без перезагрузки страницы
+    function updateUrlParams(top, name, msg) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('name', name);
+      url.searchParams.set('msg', msg);
+      url.searchParams.set('top', top);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    // Toast-уведомление
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    // Копирование ссылки (с fallback для iFrame)
+    function copyShareLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('name', recipientEl.textContent.trim());
+      url.searchParams.set('msg', messageEl.textContent.trim());
+      url.searchParams.set('top', kickerEl.textContent.trim());
+      const shareUrl = url.toString();
+
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = shareUrl;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        if (ok) {
+          showToast('Ссылка скопирована');
+        } else {
+          showToast('Не удалось скопировать');
+        }
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    // Скачивание открытки как PNG через Canvas
+    function downloadAsPng() {
+      try {
+        const scale = 2;
+        const width = 960;
+        const height = 1120;
+        const canvas = document.createElement('canvas');
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Фон
+        ctx.fillStyle = '#141517';
+        ctx.fillRect(0, 0, width, height);
+
+        // Лёгкое свечение
+        const grad = ctx.createRadialGradient(width / 2, 420, 40, width / 2, 420, 420);
+        grad.addColorStop(0, 'rgba(242, 141, 178, 0.08)');
+        grad.addColorStop(1, 'rgba(20, 21, 23, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Отрисовка ASCII-букета
+        const fontSize = 12.5;
+        const lineHeight = 13.5;
+        const charWidth = 7.9;
+        ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+        ctx.textBaseline = 'top';
+
+        const totalArtWidth = COLS * charWidth;
+        const startX = (width - totalArtWidth) / 2;
+        const startY = 100;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = bouquetGrid[r][c];
+            if (cell.ch === ' ') continue;
+            ctx.fillStyle = cell.colorKey ? paletteMap[cell.colorKey].hex : '#f3ece4';
+            ctx.fillText(cell.ch, startX + c * charWidth, startY + r * lineHeight);
+          }
+        }
+
+        // Подписи
+        ctx.textAlign = 'center';
+
+        // Верхний заголовок
+        ctx.fillStyle = '#9aa0a6';
+        ctx.font = '500 13px "Inter", sans-serif';
+        const kicker = kickerEl.textContent.trim().toUpperCase();
+        // Имитация letter-spacing
+        ctx.fillText(kicker.split('').join(' '), width / 2, 845);
+
+        // Имя
+        ctx.fillStyle = '#f3ece4';
+        ctx.font = '500 68px "Playfair Display", Georgia, serif';
+        ctx.fillText(recipientEl.textContent.trim(), width / 2, 895);
+
+        // Пожелание
+        ctx.fillStyle = '#9aa0a6';
+        ctx.font = '300 20px "Inter", sans-serif';
+        ctx.fillText(messageEl.textContent.trim(), width / 2, 985);
+
+        const link = document.createElement('a');
+        const safeName = recipientEl.textContent.trim().replace(/[^a-zа-яё0-9_-]/gi, '_') || 'bouquet';
+        link.download = `bouquet-${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast('Открытка сохранена в PNG');
+      } catch (err) {
+        showToast('Ошибка при сохранении PNG');
+      }
+    }
+
+    document.getElementById('btn-replay').addEventListener('click', playRevealAnimation);
+    document.getElementById('btn-copy').addEventListener('click', copyShareLink);
+    document.getElementById('btn-download').addEventListener('click', downloadAsPng);
+
+    // Инициализация
+    loadFromUrl();
+    renderAsciiDOM();
+    playRevealAnimation();
+  </script>
+</body>
+</html>
